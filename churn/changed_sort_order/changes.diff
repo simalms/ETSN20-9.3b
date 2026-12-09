@@ -1,0 +1,57 @@
+diff --git a/tests/memorydatabase_test.cc b/tests/churn/changed_sort_order/memorydatabase_test.cc
+index 915fe97..ddd94c9 100644
+--- a/tests/memorydatabase_test.cc
++++ b/tests/churn/changed_sort_order/memorydatabase_test.cc
+@@ -28 +28 @@ TEST_F(MemoryDatabaseTest, NewDatabaseHasNoNewsGroups) {
+-TEST_F(MemoryDatabaseTest, CreatedNewsGroupsAppearInIdOrder) {
++TEST_F(MemoryDatabaseTest, CreatedNewsGroupsAppearInNameOrder) {
+@@ -34,3 +34,3 @@ TEST_F(MemoryDatabaseTest, CreatedNewsGroupsAppearInIdOrder) {
+-    EXPECT_EQ(groups[0].name, "Test group");
+-    EXPECT_EQ(groups[1].name, "Another group");
+-    EXPECT_LT(groups[0].getId(), groups[1].getId());
++    EXPECT_EQ(groups[0].name, "Another group");
++    EXPECT_EQ(groups[1].name, "Test group");
++    EXPECT_LT(groups[0].name, groups[1].name);
+@@ -56,2 +56,2 @@ TEST_F(MemoryDatabaseTest, DeletedNewsGroupLeavesOtherGroupsUnchanged) {
+-    const int deletedId = groups[0].getId();
+-    const int remainingId = groups[1].getId();
++    const int deletedId = groups[1].getId();
++    const int remainingId = groups[0].getId();
+diff --git a/tests/memorydatabase_parameterized_test.cc b/tests/churn/changed_sort_order/memorydatabase_parameterized_test.cc
+index 5970eb5..0a84026 100644
+--- a/tests/memorydatabase_parameterized_test.cc
++++ b/tests/churn/changed_sort_order/memorydatabase_parameterized_test.cc
+@@ -36,2 +36,2 @@ TEST_F(MemoryDatabaseParameterizedTest, DeletedNewsGroupLeavesOtherGroupsUnchang
+-    const int deletedId = groups[0].getId();
+-    const int remainingId = groups[1].getId();
++    const int deletedId = groups[1].getId();
++    const int remainingId = groups[0].getId();
+@@ -108,0 +109,2 @@ TEST_F(MemoryDatabaseParameterizedTest, DeletedArticleLeavesOtherArticlesUnchang
++using GroupListingCase = std::pair<std::vector<std::string>, std::vector<std::string>>;
++
+@@ -110 +112 @@ class MemoryDatabaseParameterizedGroupListingTest
+-    : public testing::TestWithParam<std::vector<std::string>> {
++    : public testing::TestWithParam<GroupListingCase> {
+@@ -115,3 +117,3 @@ protected:
+-TEST_P(MemoryDatabaseParameterizedGroupListingTest, ListsGroupsInIdOrder) {
+-    const auto& names = GetParam();
+-    for (const auto& name : names) {
++TEST_P(MemoryDatabaseParameterizedGroupListingTest, ListsGroupsInNameOrder) {
++    const auto& [creationOrder, expectedOrder] = GetParam();
++    for (const auto& name : creationOrder) {
+@@ -122 +124 @@ TEST_P(MemoryDatabaseParameterizedGroupListingTest, ListsGroupsInIdOrder) {
+-    ASSERT_EQ(groups.size(), names.size());
++    ASSERT_EQ(groups.size(), expectedOrder.size());
+@@ -124 +126 @@ TEST_P(MemoryDatabaseParameterizedGroupListingTest, ListsGroupsInIdOrder) {
+-        EXPECT_EQ(groups[index].name, names[index]);
++        EXPECT_EQ(groups[index].name, expectedOrder[index]);
+@@ -126 +128 @@ TEST_P(MemoryDatabaseParameterizedGroupListingTest, ListsGroupsInIdOrder) {
+-            EXPECT_LT(groups[index - 1].getId(), groups[index].getId());
++            EXPECT_LT(groups[index - 1].name, groups[index].name);
+@@ -135,3 +137,3 @@ INSTANTIATE_TEST_SUITE_P(
+-        std::vector<std::string>{},
+-        std::vector<std::string>{"Test group"},
+-        std::vector<std::string>{"Test group", "Another group"}
++        GroupListingCase{{}, {}},
++        GroupListingCase{{"Test group"}, {"Test group"}},
++        GroupListingCase{{"Test group", "Another group"}, {"Another group", "Test group"}}
